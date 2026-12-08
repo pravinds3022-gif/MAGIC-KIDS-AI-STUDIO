@@ -4,6 +4,7 @@
         android:label="Magic Kids AI Studio"
         android:allowBackup="true"
         android:supportsRtl="true">
+        <activity android:name=".VideoMakerActivity" android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true">
