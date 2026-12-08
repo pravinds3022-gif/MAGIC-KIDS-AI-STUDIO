@@ -17,19 +17,21 @@ public class StickmanActivity extends Activity {
     private TextView status;
     private StickmanPreview preview;
     private String mode = "Comedy";
+    private String action = "Dance";
     private int people = 2;
 
-    private void addButton(String title, Runnable action) {
+    private void addButton(String title, Runnable actionToRun) {
         Button button = new Button(this);
         button.setText(title);
         button.setAllCaps(false);
         root.addView(button);
-        button.setOnClickListener(v -> action.run());
+        button.setOnClickListener(v -> actionToRun.run());
     }
 
     private void showChoice() {
-        status.setText("निवड: " + mode + " | पात्रे: " + people);
+        status.setText("प्रकार: " + mode + " | कृती: " + action + " | पात्रे: " + people);
         preview.setPeople(people);
+        preview.setAction(action);
     }
 
     @Override
@@ -50,7 +52,7 @@ public class StickmanActivity extends Activity {
         root.addView(heading);
 
         TextView info = new TextView(this);
-        info.setText("Comedy Animation - तुमची पहिली Stickman मजेशीर अ‍ॅनिमेशन");
+        info.setText("Comedy Actions निवडा आणि Stickman ला मजेशीर हालचाली करताना पाहा.");
         info.setTextSize(16);
         info.setTextColor(Color.DKGRAY);
         root.addView(info);
@@ -61,6 +63,17 @@ public class StickmanActivity extends Activity {
         previewParams.topMargin = dp(12);
         previewParams.bottomMargin = dp(12);
         root.addView(preview, previewParams);
+
+        TextView actionTitle = new TextView(this);
+        actionTitle.setText("मजेशीर कृती निवडा:");
+        actionTitle.setTextSize(18);
+        actionTitle.setTextColor(Color.BLACK);
+        root.addView(actionTitle);
+
+        addButton("💃 Dance", () -> { action = "Dance"; showChoice(); });
+        addButton("🤣 हसणे", () -> { action = "Laugh"; showChoice(); });
+        addButton("🤸 उडी मारणे", () -> { action = "Jump"; showChoice(); });
+        addButton("🍌 घसरून पडणे", () -> { action = "Slip"; showChoice(); });
 
         addButton("😂 Comedy", () -> { mode = "Comedy"; showChoice(); });
         addButton("🥊 Fighting / Action", () -> { mode = "Fighting"; showChoice(); });
@@ -77,7 +90,7 @@ public class StickmanActivity extends Activity {
 
         addButton("▶ Animation सुरू करा", () -> {
             preview.startAnimation();
-            status.setText("Animation चालू आहे! | " + mode + " | पात्रे: " + people);
+            status.setText("Animation चालू! | " + action + " | पात्रे: " + people);
         });
         addButton("⏸ Animation थांबवा", () -> {
             preview.stopAnimation();
@@ -101,6 +114,7 @@ public class StickmanActivity extends Activity {
         private boolean running = false;
         private long startedAt = 0;
         private int count = 2;
+        private String selectedAction = "Dance";
 
         StickmanPreview() {
             super(StickmanActivity.this);
@@ -108,6 +122,7 @@ public class StickmanActivity extends Activity {
         }
 
         void setPeople(int value) { count = value; invalidate(); }
+        void setAction(String value) { selectedAction = value; invalidate(); }
         void startAnimation() {
             running = true;
             startedAt = System.currentTimeMillis();
@@ -124,35 +139,60 @@ public class StickmanActivity extends Activity {
             p.setColor(Color.rgb(100, 160, 100));
             c.drawRect(0, h - 34, w, h, p);
 
-            float t = running ? (System.currentTimeMillis() - startedAt) / 350.0f : 0;
-            float bounce = running ? (float)Math.abs(Math.sin(t)) * 18 : 0;
-            drawStickman(c, w * 0.34f, h - 42 - bounce, t, Color.rgb(30, 90, 210));
+            float t = running ? (System.currentTimeMillis() - startedAt) / 260.0f : 0;
+            float phase = running ? (float)Math.sin(t) : 0;
+            float bounce = 0;
+            if (running && "Jump".equals(selectedAction)) bounce = (float)Math.abs(Math.sin(t * 1.4)) * 58;
+            else if (running && "Dance".equals(selectedAction)) bounce = (float)Math.abs(Math.sin(t * 2)) * 20;
+            else if (running && "Laugh".equals(selectedAction)) bounce = (float)Math.abs(Math.sin(t * 3)) * 8;
+
+            float x1 = w * 0.34f;
+            float x2 = w * 0.70f;
+            if (running && "Slip".equals(selectedAction)) {
+                x1 += phase * 18;
+                x2 -= phase * 18;
+            }
+            drawStickman(c, x1, h - 42 - bounce, t, Color.rgb(30, 90, 210), selectedAction);
             if (count == 2) {
-                drawStickman(c, w * 0.70f, h - 42 - (running ? (float)Math.abs(Math.cos(t)) * 16 : 0),
-                    t + 1.5f, Color.rgb(230, 90, 70));
+                float secondBounce = bounce;
+                if (running && "Laugh".equals(selectedAction)) secondBounce = (float)Math.abs(Math.cos(t * 3)) * 12;
+                drawStickman(c, x2, h - 42 - secondBounce, t + 1.5f, Color.rgb(230, 90, 70), selectedAction);
             }
 
             p.setColor(Color.rgb(25, 45, 80));
             p.setTextSize(17);
             p.setTextAlign(Paint.Align.CENTER);
-            c.drawText(running ? "अरे! पकड मला!" : "▶ Animation सुरू करा", w / 2, 28, p);
+            String caption = "Dance".equals(selectedAction) ? "नाचूया!" :
+                "Laugh".equals(selectedAction) ? "हा हा हा!" :
+                "Jump".equals(selectedAction) ? "उडी!" : "अरे बापरे, घसरलो!";
+            c.drawText(running ? caption : "▶ Animation सुरू करा", w / 2, 28, p);
             if (running) postInvalidateDelayed(45);
         }
 
-        private void drawStickman(Canvas c, float x, float floor, float t, int color) {
+        private void drawStickman(Canvas c, float x, float floor, float t, int color, String act) {
             float swing = running ? (float)Math.sin(t * 1.8f) * 24 : 0;
+            float arm = swing;
+            float leg = swing * 0.65f;
+            if (running && "Laugh".equals(act)) arm = (float)Math.sin(t * 3) * 34;
+            if (running && "Slip".equals(act)) leg = (float)Math.cos(t * 2) * 32;
+
             p.setColor(color);
             p.setStrokeWidth(6);
             p.setStrokeCap(Paint.Cap.ROUND);
             c.drawCircle(x, floor - 125, 19, p);
             c.drawLine(x, floor - 105, x, floor - 55, p);
-            c.drawLine(x, floor - 90, x - 25 - swing * 0.25f, floor - 70, p);
-            c.drawLine(x, floor - 90, x + 25 + swing * 0.25f, floor - 70, p);
-            c.drawLine(x, floor - 55, x - 20 - swing * 0.4f, floor, p);
-            c.drawLine(x, floor - 55, x + 20 + swing * 0.4f, floor, p);
+            c.drawLine(x, floor - 90, x - 25 - arm * 0.25f, floor - 70 - (running && "Dance".equals(act) ? 12 : 0), p);
+            c.drawLine(x, floor - 90, x + 25 + arm * 0.25f, floor - 70 - (running && "Dance".equals(act) ? 12 : 0), p);
+            c.drawLine(x, floor - 55, x - 20 - leg * 0.4f, floor, p);
+            c.drawLine(x, floor - 55, x + 20 + leg * 0.4f, floor, p);
             p.setColor(Color.WHITE);
             c.drawCircle(x - 6, floor - 130, 3, p);
             c.drawCircle(x + 6, floor - 130, 3, p);
+            p.setColor(Color.rgb(80, 20, 20));
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(2);
+            c.drawArc(x - 7, floor - 120, x + 7, floor - 110, 10, 160, false, p);
+            p.setStyle(Paint.Style.FILL);
         }
     }
 }
