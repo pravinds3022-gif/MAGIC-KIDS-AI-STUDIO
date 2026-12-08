@@ -29,6 +29,7 @@ public class StickmanActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        android.widget.Toast.makeText(this, "Stickman screen started", android.widget.Toast.LENGTH_LONG).show();
         ScrollView scroll = new ScrollView(this);
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
