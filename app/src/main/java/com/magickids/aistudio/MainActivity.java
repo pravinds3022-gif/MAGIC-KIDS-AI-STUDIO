@@ -122,6 +122,11 @@ public class MainActivity extends Activity {
     }
 
     private void openAutoVideoMaker() {
+        Intent video = new Intent(this, VideoMakerActivity.class);
+        video.putExtra("mode", "cartoon");
+        startActivity(video);
+        return;
+        /*
         layout.removeAllViews();
         addText("🎬 AUTO VIDEO MAKER", 24, blue);
         addText("व्हिडिओचा विषय लिहा. अ‍ॅप 5 सीनची स्क्रिप्ट तयार करेल.", 16, dark);
@@ -155,9 +160,15 @@ public class MainActivity extends Activity {
             shareText(result.getText().toString());
         });
         addBack();
+        */
     }
 
     private void openManualEditor() {
+        Intent video = new Intent(this, VideoMakerActivity.class);
+        video.putExtra("mode", "photo");
+        startActivity(video);
+        return;
+        /*
         layout.removeAllViews();
         addText("🎨 MANUAL VIDEO EDITOR", 24, blue);
         addText("फोनमधून फोटो किंवा व्हिडिओ निवडा. निवडलेली फाईल दुसऱ्या एडिटरमध्ये शेअर करता येईल.", 16, dark);
@@ -187,6 +198,7 @@ public class MainActivity extends Activity {
             startActivity(Intent.createChooser(share, "एडिटर निवडा"));
         });
         addBack();
+        */
     }
 
     private void openLanguageSettings() {
