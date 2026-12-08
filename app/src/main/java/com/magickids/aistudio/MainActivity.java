@@ -80,6 +80,7 @@ public class MainActivity extends Activity {
         addText("Create Amazing Kids Stories!\nभाषा: " + language, 17, dark);
         addButton("✨ AI Story Maker", this::openStoryMaker);
         addButton("🎬 Auto Video Maker", this::openAutoVideoMaker);
+        addButton("🕺 Stickman Animation Studio", this::openStickmanStudio);
         addButton("🎨 Manual Video Editor", this::openManualEditor);
         addButton("🌍 Language Settings", this::openLanguageSettings);
         addText("पहिली आवृत्ती • मोफत साधने", 13, Color.GRAY);
@@ -118,7 +119,7 @@ public class MainActivity extends Activity {
         startActivity(video);
     }
 
-    private void openManualEditor() {
+    private void openStickmanStudio() {\n        startActivity(new Intent(this, StickmanActivity.class));\n    }\n\n    private void openManualEditor() {
         Intent video = new Intent(this, VideoMakerActivity.class);
         video.putExtra("mode", "photo");
         startActivity(video);
