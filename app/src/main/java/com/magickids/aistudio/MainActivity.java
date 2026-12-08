@@ -120,7 +120,13 @@ public class MainActivity extends Activity {
     }
 
     private void openStickmanStudio() {
-        startActivity(new Intent(this, StickmanActivity.class));
+        Toast.makeText(this, "Stickman button clicked", Toast.LENGTH_SHORT).show();
+        try {
+            Intent intent = new Intent(MainActivity.this, StickmanActivity.class);
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "Stickman open error: " + e.toString(), Toast.LENGTH_LONG).show();
+        }
     }
 
     private void openManualEditor() {
