@@ -42,7 +42,15 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         p.setMargins(0, 8, 0, 8);
         layout.addView(b, p);
-        b.setOnClickListener(v -> action.run());
+        b.setClickable(true);
+        b.setFocusable(true);
+        b.setOnClickListener(v -> {
+            try {
+                action.run();
+            } catch (Exception e) {
+                Toast.makeText(this, "Button error: " + e.getClass().getSimpleName(), Toast.LENGTH_LONG).show();
+            }
+        });
         return b;
     }
 
