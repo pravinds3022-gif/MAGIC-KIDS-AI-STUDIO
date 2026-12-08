@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace 'com.magickids.aistudio'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.magickids.aistudio'
@@ -13,4 +13,11 @@ android {
         versionCode 1
         versionName '1.0'
     }
+}
+
+// On-device MP4 rendering (photos/videos + audio)
+dependencies {
+    implementation 'androidx.media3:media3-transformer:1.11.1'
+    implementation 'androidx.media3:media3-effect:1.11.1'
+    implementation 'androidx.media3:media3-common:1.11.1'
 }
