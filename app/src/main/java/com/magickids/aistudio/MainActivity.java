@@ -119,7 +119,11 @@ public class MainActivity extends Activity {
         startActivity(video);
     }
 
-    private void openStickmanStudio() {\n        startActivity(new Intent(this, StickmanActivity.class));\n    }\n\n    private void openManualEditor() {
+    private void openStickmanStudio() {
+        startActivity(new Intent(this, StickmanActivity.class));
+    }
+
+    private void openManualEditor() {
         Intent video = new Intent(this, VideoMakerActivity.class);
         video.putExtra("mode", "photo");
         startActivity(video);
