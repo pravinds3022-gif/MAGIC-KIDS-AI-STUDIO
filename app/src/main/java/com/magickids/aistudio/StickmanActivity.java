@@ -30,9 +30,13 @@ public class StickmanActivity extends Activity {
         b.setText(title);
         b.setAllCaps(false);
         root.addView(b);
-        b.setOnClickListener(v -> {
-            Toast.makeText(StickmanActivity.this, "CLICK OK: " + title, Toast.LENGTH_LONG).show();
-            task.run();
+
+        b.setOnTouchListener((v, event) -> {
+            if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
+                Toast.makeText(this, "CLICK OK: " + title, Toast.LENGTH_SHORT).show();
+                task.run();
+            }
+            return true;
         });
     }
 
