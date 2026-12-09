@@ -14,38 +14,68 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 public class StickmanActivity extends Activity {
-    LinearLayout root;
-    TextView status;
-    StickmanPreview preview;
-    String mode = "Comedy";
-    String action = "Dance";
-    int people = 2;
+    private LinearLayout root;
+    private TextView status;
+    private StickmanPreview preview;
+    private String mode = "Comedy";
+    private String action = "Dance";
+    private int people = 2;
 
-    int dp(int v) {
-        return (int)(v * getResources().getDisplayMetrics().density + 0.5f);
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    void addButton(String title, Runnable task) {
-        Button b = new Button(this);
-        b.setText(title);
-        b.setAllCaps(false);
-        root.addView(b);
+    private void addLabel(String value, int size, int color) {
+        TextView label = new TextView(this);
+        label.setText(value);
+        label.setTextSize(size);
+        label.setTextColor(color);
+        label.setPadding(0, dp(6), 0, dp(6));
+        root.addView(label);
+    }
 
-        b.setOnTouchListener((v, event) -> {
-            if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
-                Toast.makeText(this, "CLICK OK: " + title, Toast.LENGTH_SHORT).show();
+    private void addButton(String title, Runnable task) {
+        Button button = new Button(this);
+        button.setText(title);
+        button.setAllCaps(false);
+        button.setTextColor(Color.WHITE);
+        button.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(Color.rgb(37, 99, 235)));
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.setMargins(0, dp(4), 0, dp(4));
+        root.addView(button, params);
+
+        // Use the normal click listener so Android handles touch, accessibility
+        // and pressed-state feedback consistently.
+        button.setOnClickListener(view -> {
+            try {
                 task.run();
+            } catch (Exception error) {
+                Toast.makeText(this, "त्रुटी: " + error.getMessage(),
+                        Toast.LENGTH_LONG).show();
             }
-            return true;
         });
     }
 
-    void update() {
-        preview.setMode(mode);
-        preview.setAction(action);
-        preview.setPeople(people);
-        status.setText("प्रकार: " + mode + " | कृती: " + action +
-                " | पात्रे: " + people);
+    private void updateSelection() {
+        if (preview != null) {
+            preview.setMode(mode);
+            preview.setAction(action);
+            preview.setPeople(people);
+        }
+        if (status != null) {
+            status.setText("निवड: " + mode + "  |  कृती: " + action
+                    + "  |  पात्रे: " + people);
+        }
+    }
+
+    private void selectMode(String selectedMode, String defaultAction) {
+        mode = selectedMode;
+        action = defaultAction;
+        updateSelection();
     }
 
     @Override
@@ -53,205 +83,220 @@ public class StickmanActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(20,20,20,20);
-        root.setBackgroundColor(Color.rgb(245,248,255));
+        root.setPadding(dp(16), dp(16), dp(16), dp(20));
+        root.setBackgroundColor(Color.rgb(245, 248, 255));
         scroll.addView(root);
         setContentView(scroll);
 
-        TextView heading = new TextView(this);
-        heading.setText("🎬 STICKMAN ANIMATION STUDIO");
-        heading.setTextSize(23);
-        heading.setTextColor(Color.BLUE);
-        root.addView(heading);
-
-        TextView info = new TextView(this);
-        info.setText("तुमचा स्वतःचा Stickman Animation तयार करा!");
-        info.setTextSize(16);
-        root.addView(info);
+        addLabel("🎬 STICKMAN ANIMATION STUDIO", 23, Color.rgb(37, 99, 235));
+        addLabel("प्रकार आणि कृती निवडा. खालील Preview मध्ये बदल दिसतील.",
+                15, Color.DKGRAY);
 
         preview = new StickmanPreview();
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                -1, dp(280));
-        params.setMargins(0,dp(12),0,dp(12));
-        root.addView(preview,params);
+        preview.setBackgroundColor(Color.WHITE);
+        LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(280));
+        previewParams.setMargins(0, dp(8), 0, dp(8));
+        root.addView(preview, previewParams);
 
         status = new TextView(this);
-        status.setTextSize(16);
+        status.setTextSize(15);
+        status.setTextColor(Color.rgb(25, 55, 95));
+        status.setPadding(0, dp(8), 0, dp(8));
         root.addView(status);
 
-        addButton("😂 Comedy", () -> { mode="Comedy"; action="Dance"; update(); });
-        addButton("🥊 Fighting / Action", () -> { mode="Fighting"; action="Punch"; update(); });
-        addButton("🏃 Parkour", () -> { mode="Parkour"; action="Run"; update(); });
-        addButton("🌳 Adventure", () -> { mode="Adventure"; action="Walk"; update(); });
+        addLabel("Animation प्रकार", 18, Color.BLACK);
+        addButton("😂 Comedy", () -> selectMode("Comedy", "Dance"));
+        addButton("🥊 Fighting / Action", () -> selectMode("Fighting", "Punch"));
+        addButton("🏃 Parkour", () -> selectMode("Parkour", "Run"));
+        addButton("🌳 Adventure", () -> selectMode("Adventure", "Walk"));
 
-        addButton("💃 Dance", () -> { action="Dance"; update(); });
-        addButton("🤣 Laugh", () -> { action="Laugh"; update(); });
-        addButton("🤸 Jump", () -> { action="Jump"; update(); });
-        addButton("🍌 Slip", () -> { action="Slip"; update(); });
-        addButton("👊 Punch", () -> { action="Punch"; update(); });
-        addButton("🦵 Kick", () -> { action="Kick"; update(); });
-        addButton("🏃 Run", () -> { action="Run"; update(); });
-        addButton("🚶 Walk", () -> { action="Walk"; update(); });
+        addLabel("पात्रांची कृती", 18, Color.BLACK);
+        addButton("💃 Dance", () -> { action = "Dance"; updateSelection(); });
+        addButton("🤣 Laugh", () -> { action = "Laugh"; updateSelection(); });
+        addButton("🤸 Jump", () -> { action = "Jump"; updateSelection(); });
+        addButton("🍌 Slip", () -> { action = "Slip"; updateSelection(); });
+        addButton("👊 Punch", () -> { action = "Punch"; updateSelection(); });
+        addButton("🦵 Kick", () -> { action = "Kick"; updateSelection(); });
+        addButton("🏃 Run", () -> { action = "Run"; updateSelection(); });
+        addButton("🚶 Walk", () -> { action = "Walk"; updateSelection(); });
 
-        addButton("👤 एक पात्र", () -> { people=1; update(); });
-        addButton("👥 दोन पात्रे", () -> { people=2; update(); });
+        addLabel("पात्रांची संख्या", 18, Color.BLACK);
+        addButton("👤 एक पात्र", () -> { people = 1; updateSelection(); });
+        addButton("👥 दोन पात्रे", () -> { people = 2; updateSelection(); });
 
         addButton("▶ Animation सुरू करा", () -> {
             preview.startAnimation();
-            status.setText("▶ Animation चालू आहे!");
+            status.setText("▶ Animation सुरू आहे — " + mode + " / " + action);
         });
-
         addButton("⏸ Animation थांबवा", () -> {
             preview.stopAnimation();
-            status.setText("Animation थांबवले.");
+            updateSelection();
+            status.setText("⏸ Animation थांबवले.");
         });
-
         addButton("⬅ Home", this::finish);
-        update();
+
+        updateSelection();
     }
 
     @Override
     protected void onPause() {
+        if (preview != null) preview.stopAnimation();
         super.onPause();
-        if(preview != null) preview.stopAnimation();
     }
 
-    class StickmanPreview extends View {
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        boolean running = false;
-        long start = 0;
-        int count = 2;
-        String selectedAction = "Dance";
-        String selectedMode = "Comedy";
+    @Override
+    protected void onDestroy() {
+        if (preview != null) preview.stopAnimation();
+        super.onDestroy();
+    }
+
+    private class StickmanPreview extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private boolean running = false;
+        private long startTime = 0L;
+        private int count = 2;
+        private String selectedAction = "Dance";
+        private String selectedMode = "Comedy";
 
         StickmanPreview() {
             super(StickmanActivity.this);
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         }
 
-        void setMode(String m) {
-            selectedMode=m;
+        void setMode(String value) {
+            selectedMode = value;
             invalidate();
         }
 
-        void setAction(String a) {
-            selectedAction=a;
+        void setAction(String value) {
+            selectedAction = value;
             invalidate();
         }
 
-        void setPeople(int n) {
-            count=n;
+        void setPeople(int value) {
+            count = value;
             invalidate();
         }
 
         void startAnimation() {
-            running=true;
-            start=System.currentTimeMillis();
+            running = true;
+            startTime = System.currentTimeMillis();
             invalidate();
         }
 
         void stopAnimation() {
-            running=false;
+            running = false;
             invalidate();
         }
 
         @Override
-        protected void onDraw(Canvas c) {
-            super.onDraw(c);
-            float w=getWidth(), h=getHeight();
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float width = getWidth();
+            float height = getHeight();
+            if (width <= 0 || height <= 0) return;
 
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(Color.rgb(225,240,255));
-            c.drawRoundRect(new RectF(0,0,w,h),20,20,p);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.rgb(225, 240, 255));
+            canvas.drawRoundRect(new RectF(0, 0, width, height), dp(14), dp(14), paint);
 
-            p.setColor(Color.rgb(90,170,90));
-            c.drawRect(0,h-32,w,h,p);
+            paint.setColor(Color.rgb(90, 170, 90));
+            canvas.drawRect(0, height - dp(28), width, height, paint);
 
-            float t=running ? (System.currentTimeMillis()-start)/180f : 0;
-            float bounce=0;
+            float time = running ? (System.currentTimeMillis() - startTime) / 180f : 0f;
+            float bounce = 0f;
+            if (running && "Jump".equals(selectedAction))
+                bounce = Math.abs((float) Math.sin(time)) * dp(55);
+            else if (running && "Dance".equals(selectedAction))
+                bounce = Math.abs((float) Math.sin(time * 2f)) * dp(18);
 
-            if(running && selectedAction.equals("Jump"))
-                bounce=Math.abs((float)Math.sin(t))*65;
+            float floor = height - dp(28);
+            float firstX = width * (count == 1 ? 0.5f : 0.32f);
+            drawStickman(canvas, firstX, floor - bounce, time, Color.BLUE);
 
-            if(running && selectedAction.equals("Dance"))
-                bounce=Math.abs((float)Math.sin(t*2))*20;
-
-            float x1=w*0.34f;
-            float x2=w*0.70f;
-
-            drawStickman(c,x1,h-35-bounce,t,Color.BLUE);
-
-            if(count==2) {
-                float b2=selectedAction.equals("Jump") ?
-                        Math.abs((float)Math.cos(t))*65 : bounce;
-                drawStickman(c,x2,h-35-b2,t+1.5f,Color.RED);
+            if (count == 2) {
+                float secondBounce = "Jump".equals(selectedAction)
+                        ? Math.abs((float) Math.cos(time)) * dp(55) : bounce;
+                drawStickman(canvas, width * 0.70f, floor - secondBounce,
+                        time + 1.5f, Color.RED);
             }
 
-            p.setColor(Color.BLACK);
-            p.setTextSize(17);
-            p.setTextAlign(Paint.Align.CENTER);
-            c.drawText(running ? selectedMode+" - "+selectedAction :
-                    "Press Animation Start",w/2,25,p);
-
-            if(running) postInvalidateDelayed(40);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.BLACK);
+            paint.setTextSize(dp(14));
+            paint.setTextAlign(Paint.Align.CENTER);
+            canvas.drawText(selectedMode + " • " + selectedAction,
+                    width / 2f, dp(22), paint);
+            if (!running) {
+                paint.setTextSize(dp(12));
+                canvas.drawText("▶ Animation सुरू करा",
+                        width / 2f, height - dp(42), paint);
+            } else {
+                postInvalidateDelayed(33);
+            }
         }
 
-        void drawStickman(Canvas c,float x,float floor,float t,int color) {
-            float swing=running ? (float)Math.sin(t)*30 : 0;
-            float arm=0;
-            float leg=swing;
+        private void drawStickman(Canvas canvas, float x, float floor,
+                                  float time, int color) {
+            float swing = running ? (float) Math.sin(time) * dp(28) : 0f;
+            float arm = 0f;
+            float leg = swing;
 
-            if(running && selectedAction.equals("Dance"))
-                arm=(float)Math.sin(t*2)*40;
+            if (running && "Dance".equals(selectedAction))
+                arm = (float) Math.sin(time * 2f) * dp(38);
+            if (running && "Laugh".equals(selectedAction))
+                arm = (float) Math.sin(time * 4f) * dp(32);
+            if (running && "Punch".equals(selectedAction))
+                arm = (float) Math.sin(time * 3f) * dp(50);
+            if (running && "Kick".equals(selectedAction))
+                leg = (float) Math.sin(time * 3f) * dp(60);
+            if (running && "Slip".equals(selectedAction))
+                leg = (float) Math.cos(time * 2f) * dp(48);
+            if (running && "Run".equals(selectedAction))
+                arm = (float) Math.sin(time * 3f) * dp(32);
+            if (running && "Walk".equals(selectedAction))
+                arm = (float) Math.sin(time) * dp(20);
 
-            if(running && selectedAction.equals("Laugh"))
-                arm=(float)Math.sin(t*4)*35;
+            paint.setColor(color);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(5));
+            paint.setStrokeCap(Paint.Cap.ROUND);
 
-            if(running && selectedAction.equals("Punch"))
-                arm=(float)Math.sin(t*3)*55;
+            canvas.drawCircle(x, floor - dp(118), dp(18), paint);
+            canvas.drawLine(x, floor - dp(100), x, floor - dp(52), paint);
 
-            if(running && selectedAction.equals("Kick"))
-                leg=(float)Math.sin(t*3)*65;
-
-            if(running && selectedAction.equals("Slip"))
-                leg=(float)Math.cos(t*2)*55;
-
-            if(running && selectedAction.equals("Run"))
-                arm=(float)Math.sin(t*3)*35;
-
-            if(running && selectedAction.equals("Walk"))
-                arm=(float)Math.sin(t)*22;
-
-            p.setColor(color);
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(6);
-            p.setStrokeCap(Paint.Cap.ROUND);
-
-            c.drawCircle(x,floor-125,19,p);
-            c.drawLine(x,floor-105,x,floor-55,p);
-
-            if(running && selectedAction.equals("Punch")) {
-                c.drawLine(x,floor-90,x+65+arm,floor-90,p);
-                c.drawLine(x,floor-90,x-25,floor-65,p);
+            if (running && "Punch".equals(selectedAction)) {
+                canvas.drawLine(x, floor - dp(86), x + dp(55) + arm,
+                        floor - dp(86), paint);
+                canvas.drawLine(x, floor - dp(86), x - dp(22),
+                        floor - dp(62), paint);
             } else {
-                c.drawLine(x,floor-90,x-25-arm*.3f,floor-70,p);
-                c.drawLine(x,floor-90,x+25+arm*.3f,floor-70,p);
+                canvas.drawLine(x, floor - dp(86), x - dp(23) - arm * 0.3f,
+                        floor - dp(67), paint);
+                canvas.drawLine(x, floor - dp(86), x + dp(23) + arm * 0.3f,
+                        floor - dp(67), paint);
             }
 
-            c.drawLine(x,floor-55,x-20-leg*.4f,floor,p);
-            c.drawLine(x,floor-55,x+20+leg*.4f,floor,p);
+            canvas.drawLine(x, floor - dp(52), x - dp(18) - leg * 0.4f,
+                    floor, paint);
+            canvas.drawLine(x, floor - dp(52), x + dp(18) + leg * 0.4f,
+                    floor, paint);
 
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(Color.WHITE);
-            c.drawCircle(x-6,floor-130,3,p);
-            c.drawCircle(x+6,floor-130,3,p);
-
-            p.setColor(Color.BLACK);
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(2);
-            c.drawArc(x-7,floor-120,x+7,floor-110,10,160,false,p);
-            p.setStyle(Paint.Style.FILL);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.WHITE);
+            canvas.drawCircle(x - dp(5), floor - dp(123), dp(2.5f), paint);
+            canvas.drawCircle(x + dp(5), floor - dp(123), dp(2.5f), paint);
+            paint.setColor(Color.BLACK);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(1.5f));
+            canvas.drawArc(x - dp(7), floor - dp(114), x + dp(7),
+                    floor - dp(105), 10, 160, false, paint);
+            paint.setStyle(Paint.Style.FILL);
         }
     }
 }
