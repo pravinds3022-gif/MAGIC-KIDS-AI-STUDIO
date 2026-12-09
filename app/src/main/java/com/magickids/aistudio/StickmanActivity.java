@@ -289,11 +289,11 @@ public class StickmanActivity extends Activity {
 
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(Color.WHITE);
-            canvas.drawCircle(x - dp(5), floor - dp(123), dp(2.5f), paint);
+            canvas.drawCircle(x - dp(5), floor - dp(123), dp(3), paint);
             canvas.drawCircle(x + dp(5), floor - dp(123), dp(2.5f), paint);
             paint.setColor(Color.BLACK);
             paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(dp(1.5f));
+            paint.setStrokeWidth(dp(2));
             canvas.drawArc(x - dp(7), floor - dp(114), x + dp(7),
                     floor - dp(105), 10, 160, false, paint);
             paint.setStyle(Paint.Style.FILL);
