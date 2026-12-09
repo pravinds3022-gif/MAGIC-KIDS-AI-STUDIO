@@ -20,6 +20,12 @@ public class StickmanActivity extends Activity {
     private String mode = "Comedy";
     private String action = "Dance";
     private int people = 2;
+    private String face = "Happy";
+    private String hair = "Short";
+    private String outfit = "T-Shirt";
+    private int skinColor = Color.rgb(255, 205, 160);
+    private int hairColor = Color.BLACK;
+    private int outfitColor = Color.BLUE;
 
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
@@ -70,6 +76,30 @@ public class StickmanActivity extends Activity {
             status.setText("निवड: " + mode + "  |  कृती: " + action
                     + "  |  पात्रे: " + people);
         }
+    }
+
+    private void changeFace(String value) {
+        face = value;
+        preview.invalidate();
+        status.setText("Face: " + face);
+    }
+
+    private void changeHair(String value) {
+        hair = value;
+        preview.invalidate();
+        status.setText("Hair: " + hair);
+    }
+
+    private void changeOutfit(String value) {
+        outfit = value;
+        preview.invalidate();
+        status.setText("Outfit: " + outfit);
+    }
+
+    private void changeColor(int value) {
+        outfitColor = value;
+        preview.invalidate();
+        status.setText("Outfit Color बदलला.");
     }
 
     private void selectMode(String selectedMode, String defaultAction) {
@@ -128,6 +158,26 @@ public class StickmanActivity extends Activity {
         addLabel("पात्रांची संख्या", 18, Color.BLACK);
         addButton("👤 एक पात्र", () -> { people = 1; updateSelection(); });
         addButton("👥 दोन पात्रे", () -> { people = 2; updateSelection(); });
+
+        addLabel("🎨 CHARACTER CREATOR", 21, Color.rgb(37, 99, 235));
+        addLabel("चेहऱ्याचे Expressions", 17, Color.BLACK);
+        addButton("😊 Happy", () -> changeFace("Happy"));
+        addButton("😠 Angry", () -> changeFace("Angry"));
+        addButton("😢 Sad", () -> changeFace("Sad"));
+        addButton("😲 Shocked", () -> changeFace("Shocked"));
+
+        addLabel("💇 Hair Style", 17, Color.BLACK);
+        addButton("Short Hair", () -> changeHair("Short"));
+        addButton("Spiky Hair", () -> changeHair("Spiky"));
+
+        addLabel("👕 Outfit", 17, Color.BLACK);
+        addButton("T-Shirt", () -> changeOutfit("T-Shirt"));
+        addButton("Jacket", () -> changeOutfit("Jacket"));
+
+        addLabel("🎨 Outfit Color", 17, Color.BLACK);
+        addButton("Blue", () -> changeColor(Color.BLUE));
+        addButton("Red", () -> changeColor(Color.RED));
+        addButton("Green", () -> changeColor(Color.rgb(0, 150, 70)));
 
         addButton("▶ Animation सुरू करा", () -> {
             preview.startAnimation();
@@ -262,13 +312,21 @@ public class StickmanActivity extends Activity {
             if (running && "Walk".equals(selectedAction))
                 arm = (float) Math.sin(time) * dp(20);
 
-            paint.setColor(color);
+            // Body and limbs
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(dp(5));
             paint.setStrokeCap(Paint.Cap.ROUND);
-
-            canvas.drawCircle(x, floor - dp(118), dp(18), paint);
+            paint.setColor(color);
             canvas.drawLine(x, floor - dp(100), x, floor - dp(52), paint);
+
+            paint.setColor(outfitColor);
+            paint.setStrokeWidth(dp(13));
+            canvas.drawLine(x, floor - dp(96), x, floor - dp(55), paint);
+
+            paint.setStrokeWidth(dp(5));
+            if ("Jacket".equals(outfit)) {
+                canvas.drawLine(x, floor - dp(95), x, floor - dp(57), paint);
+            }
 
             if (running && "Punch".equals(selectedAction)) {
                 canvas.drawLine(x, floor - dp(86), x + facing * (dp(55) + arm),
@@ -287,15 +345,49 @@ public class StickmanActivity extends Activity {
             canvas.drawLine(x, floor - dp(52), x + facing * (dp(18) + leg * 0.4f),
                     floor, paint);
 
+            // Face
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(Color.WHITE);
-            canvas.drawCircle(x - dp(5), floor - dp(123), dp(3), paint);
-            canvas.drawCircle(x + dp(5), floor - dp(123), dp(3), paint);
+            paint.setColor(skinColor);
+            canvas.drawCircle(x, floor - dp(118), dp(18), paint);
+
+            // Hair
+            paint.setColor(hairColor);
+            if ("Spiky".equals(hair)) {
+                for (int i = -2; i <= 2; i++) {
+                    canvas.drawLine(x + dp(i * 6), floor - dp(132),
+                            x + dp(i * 7), floor - dp(143 + Math.abs(i) * -2), paint);
+                }
+            } else {
+                canvas.drawArc(x - dp(18), floor - dp(140),
+                        x + dp(18), floor - dp(105), 180, 180, true, paint);
+            }
+
+            // Eyes
             paint.setColor(Color.BLACK);
+            float eyeY = floor - dp(123);
+            if ("Angry".equals(face)) {
+                canvas.drawLine(x - dp(10), eyeY - dp(3), x - dp(3), eyeY, paint);
+                canvas.drawLine(x + dp(3), eyeY, x + dp(10), eyeY - dp(3), paint);
+            }
+            canvas.drawCircle(x - dp(6), eyeY, dp(2), paint);
+            canvas.drawCircle(x + dp(6), eyeY, dp(2), paint);
+
+            // Mouth expression
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(dp(2));
-            canvas.drawArc(x - dp(7), floor - dp(114), x + dp(7),
-                    floor - dp(105), 10, 160, false, paint);
+            if ("Sad".equals(face)) {
+                canvas.drawArc(x - dp(7), floor - dp(109),
+                        x + dp(7), floor - dp(101), 200, 140, false, paint);
+            } else if ("Shocked".equals(face)) {
+                paint.setStyle(Paint.Style.FILL);
+                canvas.drawCircle(x, floor - dp(106), dp(4), paint);
+            } else if ("Angry".equals(face)) {
+                canvas.drawLine(x - dp(6), floor - dp(105),
+                        x + dp(6), floor - dp(105), paint);
+            } else {
+                canvas.drawArc(x - dp(7), floor - dp(114),
+                        x + dp(7), floor - dp(104), 10, 160, false, paint);
+            }
             paint.setStyle(Paint.Style.FILL);
         }
     }
