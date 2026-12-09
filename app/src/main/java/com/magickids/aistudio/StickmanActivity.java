@@ -290,7 +290,7 @@ public class StickmanActivity extends Activity {
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(Color.WHITE);
             canvas.drawCircle(x - dp(5), floor - dp(123), dp(3), paint);
-            canvas.drawCircle(x + dp(5), floor - dp(123), dp(2.5f), paint);
+            canvas.drawCircle(x + dp(5), floor - dp(123), dp(3), paint);
             paint.setColor(Color.BLACK);
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(dp(2));
