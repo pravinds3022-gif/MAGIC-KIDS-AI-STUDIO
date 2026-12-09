@@ -112,6 +112,7 @@ public class StickmanActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        Toast.makeText(this, "DEBUG: NEW STICKMAN ACTIVITY", Toast.LENGTH_LONG).show();
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
 
