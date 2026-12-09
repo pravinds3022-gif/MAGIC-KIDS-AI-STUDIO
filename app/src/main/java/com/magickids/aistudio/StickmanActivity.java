@@ -11,6 +11,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public class StickmanActivity extends Activity {
     LinearLayout root;
@@ -29,7 +30,10 @@ public class StickmanActivity extends Activity {
         b.setText(title);
         b.setAllCaps(false);
         root.addView(b);
-        b.setOnClickListener(v -> task.run());
+        b.setOnClickListener(v -> {
+            Toast.makeText(StickmanActivity.this, "CLICK OK: " + title, Toast.LENGTH_LONG).show();
+            task.run();
+        });
     }
 
     void update() {
