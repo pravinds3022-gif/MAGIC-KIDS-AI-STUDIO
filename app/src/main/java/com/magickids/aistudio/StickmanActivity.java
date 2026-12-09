@@ -217,13 +217,13 @@ public class StickmanActivity extends Activity {
 
             float floor = height - dp(28);
             float firstX = width * (count == 1 ? 0.5f : 0.32f);
-            drawStickman(canvas, firstX, floor - bounce, time, Color.BLUE);
+            drawStickman(canvas, firstX, floor - bounce, time, Color.BLUE, 1);
 
             if (count == 2) {
                 float secondBounce = "Jump".equals(selectedAction)
                         ? Math.abs((float) Math.cos(time)) * dp(55) : bounce;
                 drawStickman(canvas, width * 0.70f, floor - secondBounce,
-                        time + 1.5f, Color.RED);
+                        time + 1.5f, Color.RED, -1);
             }
 
             paint.setStyle(Paint.Style.FILL);
@@ -242,7 +242,7 @@ public class StickmanActivity extends Activity {
         }
 
         private void drawStickman(Canvas canvas, float x, float floor,
-                                  float time, int color) {
+                                  float time, int color, int facing) {
             float swing = running ? (float) Math.sin(time) * dp(28) : 0f;
             float arm = 0f;
             float leg = swing;
@@ -271,20 +271,20 @@ public class StickmanActivity extends Activity {
             canvas.drawLine(x, floor - dp(100), x, floor - dp(52), paint);
 
             if (running && "Punch".equals(selectedAction)) {
-                canvas.drawLine(x, floor - dp(86), x + dp(55) + arm,
+                canvas.drawLine(x, floor - dp(86), x + facing * (dp(55) + arm),
                         floor - dp(86), paint);
                 canvas.drawLine(x, floor - dp(86), x - dp(22),
                         floor - dp(62), paint);
             } else {
-                canvas.drawLine(x, floor - dp(86), x - dp(23) - arm * 0.3f,
+                canvas.drawLine(x, floor - dp(86), x - facing * (dp(23) + arm * 0.3f),
                         floor - dp(67), paint);
-                canvas.drawLine(x, floor - dp(86), x + dp(23) + arm * 0.3f,
+                canvas.drawLine(x, floor - dp(86), x + facing * (dp(23) + arm * 0.3f),
                         floor - dp(67), paint);
             }
 
-            canvas.drawLine(x, floor - dp(52), x - dp(18) - leg * 0.4f,
+            canvas.drawLine(x, floor - dp(52), x - facing * (dp(18) + leg * 0.4f),
                     floor, paint);
-            canvas.drawLine(x, floor - dp(52), x + dp(18) + leg * 0.4f,
+            canvas.drawLine(x, floor - dp(52), x + facing * (dp(18) + leg * 0.4f),
                     floor, paint);
 
             paint.setStyle(Paint.Style.FILL);

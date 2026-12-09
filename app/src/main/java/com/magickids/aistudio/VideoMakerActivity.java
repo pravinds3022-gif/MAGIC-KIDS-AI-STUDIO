@@ -30,6 +30,8 @@ public class VideoMakerActivity extends Activity {
     private LinearLayout root;
     private TextView status, selected;
     private EditText secondsInput;
+    private Button exportButton;
+    private boolean isExporting = false;
     private String mode = "photo";
     private int blue = Color.rgb(37, 99, 235);
 
@@ -38,11 +40,12 @@ public class VideoMakerActivity extends Activity {
         t.setText(s); t.setTextSize(size); t.setTextColor(Color.rgb(35,45,60));
         t.setPadding(6,10,6,10); root.addView(t);
     }
-    private void button(String s, Runnable r) {
+    private Button button(String s, Runnable r) {
         Button b = new Button(this); b.setText(s); b.setAllCaps(false);
         b.setTextColor(Color.WHITE); b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(blue));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1,-2); p.setMargins(0,6,0,6);
         root.addView(b,p); b.setOnClickListener(v -> r.run());
+        return b;
     }
     private void updateSelected() {
         selected.setText("निवडलेले फोटो: " + images.size() +
@@ -77,7 +80,7 @@ public class VideoMakerActivity extends Activity {
         secondsInput.setInputType(2); secondsInput.setText("5"); root.addView(secondsInput);
         selected = new TextView(this); selected.setTextColor(Color.DKGRAY); selected.setPadding(4,12,4,12); root.addView(selected);
         updateSelected();
-        button("▶ MP4 VIDEO तयार करा", this::exportVideo);
+        exportButton = button("▶ MP4 VIDEO तयार करा", this::exportVideo);
         status = new TextView(this); status.setTextColor(blue); status.setTextSize(16); status.setPadding(4,16,4,16); root.addView(status);
         button("⬅ Home", this::finish);
     }
@@ -97,13 +100,28 @@ public class VideoMakerActivity extends Activity {
                 for (int x=0; x<n; x++) images.add(data.getClipData().getItemAt(x).getUri());
             } else if (data.getData() != null) images.add(data.getData());
             for (Uri u : images) try { getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch(Exception ignored) {}
-        } else if (req == PICK_VOICE) voiceUri = data.getData();
-        else if (req == PICK_MUSIC) musicUri = data.getData();
+        } else if (req == PICK_VOICE) {
+            voiceUri = data.getData();
+            try {
+                getContentResolver().takePersistableUriPermission(
+                    voiceUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception ignored) {}
+        } else if (req == PICK_MUSIC) {
+            musicUri = data.getData();
+            try {
+                getContentResolver().takePersistableUriPermission(
+                    musicUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception ignored) {}
+        }
         updateSelected();
     }
 
     private void exportVideo() {
+        if (isExporting) return;
         if (images.isEmpty()) { status.setText("कृपया आधी किमान एक फोटो निवडा."); return; }
+        isExporting = true;
+        exportButton.setEnabled(false);
+        exportButton.setText("⏳ VIDEO तयार होत आहे...");
         int seconds = 5;
         try { seconds = Integer.parseInt(secondsInput.getText().toString()); } catch(Exception ignored) {}
         seconds = Math.max(3, Math.min(15, seconds));
@@ -145,15 +163,24 @@ public class VideoMakerActivity extends Activity {
                     } catch(Exception e) {
                         status.setText("Export झाला; पण Gallery मध्ये सेव्ह करताना अडचण: " + e.getMessage() + "\nफाईल: " + output.getAbsolutePath());
                     }
+                    isExporting = false;
+                    exportButton.setEnabled(true);
+                    exportButton.setText("▶ MP4 VIDEO तयार करा");
                 }
                 @Override public void onError(Composition c, ExportResult result, ExportException e) {
                     status.setText("व्हिडिओ तयार झाला नाही: " + e.getMessage());
                     Toast.makeText(VideoMakerActivity.this, "Export Error: " + e.getErrorCodeName(), Toast.LENGTH_LONG).show();
+                    isExporting = false;
+                    exportButton.setEnabled(true);
+                    exportButton.setText("▶ MP4 VIDEO तयार करा");
                 }
             }).build();
             transformer.start(composition, output.getAbsolutePath());
         } catch(Exception e) {
             status.setText("Error: " + e.getMessage());
+            isExporting = false;
+            exportButton.setEnabled(true);
+            exportButton.setText("▶ MP4 VIDEO तयार करा");
         }
     }
 
