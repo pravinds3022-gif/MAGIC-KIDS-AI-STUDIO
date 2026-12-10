@@ -190,6 +190,7 @@ public class StickmanActivity extends Activity {
             status.setText("⏸ Animation थांबवले.");
         });
         addButton("⬅ Home", this::finish);
+        Toast.makeText(this, "TOTAL UI VIEWS: " + root.getChildCount(), Toast.LENGTH_LONG).show();
 
         updateSelection();
     }
