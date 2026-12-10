@@ -80,6 +80,7 @@ public class MainActivity extends Activity {
         addText("Create Amazing Kids Stories!\nभाषा: " + language, 17, dark);
         addButton("✨ AI Story Maker", this::openStoryMaker);
         addButton("🎬 Auto Video Maker", this::openAutoVideoMaker);
+        addButton("🎬 AI Cinematic Video Maker", this::openCinematicStudio);
         addButton("🕺 Stickman Animation Studio", this::openStickmanStudio);
         addButton("🎨 Manual Video Editor", this::openManualEditor);
         addButton("🌍 Language Settings", this::openLanguageSettings);
@@ -111,6 +112,11 @@ public class MainActivity extends Activity {
             shareText(value);
         });
         addBack();
+    }
+
+    private void openCinematicStudio() {
+        Intent intent = new Intent(MainActivity.this, CinematicActivity.class);
+        startActivity(intent);
     }
 
     private void openAutoVideoMaker() {
