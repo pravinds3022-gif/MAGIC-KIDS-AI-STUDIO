@@ -908,68 +908,91 @@ public class StickmanActivity extends Activity {
             canvas.drawLine(x, floor - dp(52), x + facing * (dp(18) + leg * 0.4f),
                     floor, paint);
 
-            // Face
+            // Cartoon Face
             paint.setStyle(Paint.Style.FILL);
+            paint.setStrokeWidth(dp(2));
 
+            // Face outline and skin
+            paint.setColor(Color.rgb(65, 45, 35));
+            canvas.drawCircle(x, floor - dp(118), dp(20), paint);
             paint.setColor(skinColor);
-
             canvas.drawCircle(x, floor - dp(118), dp(18), paint);
 
             // Hair
             paint.setColor(hairColor);
-
             if ("Spiky".equals(hair)) {
-                for (int i = -2;
- i <= 2;
- i++) {
+                for (int i = -2; i <= 2; i++) {
                     canvas.drawLine(x + dp(i * 6), floor - dp(132),
                             x + dp(i * 7), floor - dp(143 + Math.abs(i) * -2), paint);
-
                 }
             } else {
                 canvas.drawArc(x - dp(18), floor - dp(140),
                         x + dp(18), floor - dp(105), 180, 180, true, paint);
-
             }
 
-            // Eyes
-            paint.setColor(Color.BLACK);
-
+            // Cartoon eyes
             float eyeY = floor - dp(123);
+            paint.setColor(Color.WHITE);
+            canvas.drawCircle(x - dp(6), eyeY, dp(4), paint);
+            canvas.drawCircle(x + dp(6), eyeY, dp(4), paint);
 
-            if ("Angry".equals(face)) {
-                canvas.drawLine(x - dp(10), eyeY - dp(3), x - dp(3), eyeY, paint);
-
-                canvas.drawLine(x + dp(3), eyeY, x + dp(10), eyeY - dp(3), paint);
-
-            }
+            paint.setColor(Color.rgb(35, 25, 20));
             canvas.drawCircle(x - dp(6), eyeY, dp(2), paint);
-
             canvas.drawCircle(x + dp(6), eyeY, dp(2), paint);
 
-            // Mouth expression
+            // Eyebrows
+            paint.setColor(Color.rgb(45, 30, 25));
             paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(2.5f));
 
-            paint.setStrokeWidth(dp(2));
+            if ("Angry".equals(face)) {
+                canvas.drawLine(x - dp(11), floor - dp(132),
+                        x - dp(3), floor - dp(128), paint);
+                canvas.drawLine(x + dp(3), floor - dp(128),
+                        x + dp(11), floor - dp(132), paint);
+            } else if ("Sad".equals(face)) {
+                canvas.drawLine(x - dp(11), floor - dp(130),
+                        x - dp(4), floor - dp(128), paint);
+                canvas.drawLine(x + dp(4), floor - dp(128),
+                        x + dp(11), floor - dp(130), paint);
+            } else {
+                canvas.drawLine(x - dp(10), floor - dp(132),
+                        x - dp(3), floor - dp(132), paint);
+                canvas.drawLine(x + dp(3), floor - dp(132),
+                        x + dp(10), floor - dp(132), paint);
+            }
+
+            // Nose
+            paint.setStrokeWidth(dp(1.5f));
+            canvas.drawLine(x, floor - dp(119),
+                    x - dp(1), floor - dp(114), paint);
+
+            // Cute pink cheeks
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.rgb(245, 145, 145));
+            canvas.drawCircle(x - dp(12), floor - dp(113), dp(2), paint);
+            canvas.drawCircle(x + dp(12), floor - dp(113), dp(2), paint);
+
+            // Expressions
+            paint.setColor(Color.rgb(75, 25, 25));
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(2.5f));
 
             if ("Sad".equals(face)) {
-                canvas.drawArc(x - dp(7), floor - dp(109),
-                        x + dp(7), floor - dp(101), 200, 140, false, paint);
-
+                canvas.drawArc(x - dp(7), floor - dp(108),
+                        x + dp(7), floor - dp(100), 200, 140, false, paint);
             } else if ("Shocked".equals(face)) {
                 paint.setStyle(Paint.Style.FILL);
-
-                canvas.drawCircle(x, floor - dp(106), dp(4), paint);
-
+                canvas.drawOval(new RectF(x - dp(4), floor - dp(110),
+                        x + dp(4), floor - dp(101)), paint);
             } else if ("Angry".equals(face)) {
                 canvas.drawLine(x - dp(6), floor - dp(105),
                         x + dp(6), floor - dp(105), paint);
-
             } else {
-                canvas.drawArc(x - dp(7), floor - dp(114),
-                        x + dp(7), floor - dp(104), 10, 160, false, paint);
-
+                canvas.drawArc(x - dp(8), floor - dp(115),
+                        x + dp(8), floor - dp(102), 15, 150, false, paint);
             }
+
             paint.setStyle(Paint.Style.FILL);
 
         }
