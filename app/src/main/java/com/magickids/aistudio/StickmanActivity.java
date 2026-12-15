@@ -47,6 +47,7 @@ public class StickmanActivity extends Activity {
     private StickmanPreview preview;
 
     private String mode = "Comedy";
+    private String visualMode = "CLASSIC";
 
     private String action = "Dance";
 
@@ -86,7 +87,7 @@ public class StickmanActivity extends Activity {
 
 
 
-    private int dp(int value) {
+    private int dp(float value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
 
     }
@@ -249,6 +250,18 @@ public class StickmanActivity extends Activity {
         status.setPadding(0, dp(8), 0, dp(8));
 
         root.addView(status);
+
+        addLabel("🎨 VISUAL ANIMATION MODE", 20, Color.rgb(37, 99, 235));
+        addButton("⚫ Classic Stickman", () -> {
+            visualMode = "CLASSIC";
+            preview.invalidate();
+            status.setText("Classic Stickman Mode निवडला.");
+        });
+        addButton("🌈 Color Story Animation", () -> {
+            visualMode = "COLOR";
+            preview.invalidate();
+            status.setText("Color Story Mode निवडला.");
+        });
 
         addLabel("Animation प्रकार", 18, Color.BLACK);
 
@@ -704,13 +717,7 @@ public class StickmanActivity extends Activity {
 
             paint.setStyle(Paint.Style.FILL);
 
-            paint.setColor(Color.rgb(225, 240, 255));
-
-            canvas.drawRoundRect(new RectF(0, 0, width, height), dp(14), dp(14), paint);
-
-            paint.setColor(Color.rgb(90, 170, 90));
-
-            canvas.drawRect(0, height - dp(28), width, height, paint);
+            drawBackground(canvas, width, height);
 
             float time = exportTimeMs >= 0
                     ? exportTimeMs / 180f
@@ -791,13 +798,7 @@ public class StickmanActivity extends Activity {
 
             paint.setStyle(Paint.Style.FILL);
 
-            paint.setColor(Color.rgb(225, 240, 255));
-
-            canvas.drawRoundRect(new RectF(0, 0, width, height), dp(14), dp(14), paint);
-
-            paint.setColor(Color.rgb(90, 170, 90));
-
-            canvas.drawRect(0, height - dp(28), width, height, paint);
+            drawBackground(canvas, width, height);
 
             float bounce = 0f;
 
@@ -831,6 +832,31 @@ public class StickmanActivity extends Activity {
             canvas.drawText(selectedMode + " • " + selectedAction,
                     width / 2f, dp(22), paint);
 
+        }
+
+        private void drawBackground(Canvas canvas, float width, float height) {
+            paint.setStyle(Paint.Style.FILL);
+
+            if ("COLOR".equals(visualMode)) {
+                paint.setColor(Color.rgb(135, 206, 250));
+                canvas.drawRoundRect(
+                        new RectF(0, 0, width, height),
+                        dp(14), dp(14), paint);
+
+                paint.setColor(Color.rgb(65, 160, 75));
+                canvas.drawRect(0, height - dp(28), width, height, paint);
+
+                paint.setColor(Color.YELLOW);
+                canvas.drawCircle(width - dp(38), dp(42), dp(20), paint);
+            } else {
+                paint.setColor(Color.WHITE);
+                canvas.drawRoundRect(
+                        new RectF(0, 0, width, height),
+                        dp(14), dp(14), paint);
+
+                paint.setColor(Color.BLACK);
+                canvas.drawRect(0, height - dp(28), width, height, paint);
+            }
         }
 
         private void drawStickman(Canvas canvas, float x, float floor,
